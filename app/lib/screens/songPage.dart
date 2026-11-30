@@ -701,7 +701,7 @@ class _SongPageState extends State<SongPage> {
       return minFontSize;
     }
 
-    final textScaler = MediaQuery.of(context).textScaler;
+    final textScaleFactor = MediaQuery.of(context).textScaleFactor;
     final textDirection = Directionality.of(context);
 
     for (double fontSize = maxFontSize;
@@ -720,7 +720,7 @@ class _SongPageState extends State<SongPage> {
             ),
             maxLines: 1,
             textDirection: textDirection,
-            textScaler: textScaler,
+            textScaleFactor: textScaleFactor,
           )..layout(maxWidth: maxWidth);
 
           return !linePainter.didExceedMaxLines &&
@@ -735,7 +735,7 @@ class _SongPageState extends State<SongPage> {
           text: _buildDesktopPageSpan(page, settings, fontSize),
           maxLines: page.lines.length,
           textDirection: textDirection,
-          textScaler: textScaler,
+          textScaleFactor: textScaleFactor,
         )..layout(maxWidth: maxWidth);
 
         final previewHeight = page.nextPreviewLine == null
@@ -768,7 +768,7 @@ class _SongPageState extends State<SongPage> {
     double fontSize,
     double maxWidth,
   ) {
-    final textScaler = MediaQuery.of(context).textScaler;
+    final textScaleFactor = MediaQuery.of(context).textScaleFactor;
     final textDirection = Directionality.of(context);
     final painter = TextPainter(
       text: TextSpan(
@@ -777,7 +777,7 @@ class _SongPageState extends State<SongPage> {
       ),
       maxLines: 1,
       textDirection: textDirection,
-      textScaler: textScaler,
+      textScaleFactor: textScaleFactor,
     )..layout(maxWidth: maxWidth);
 
     return painter.height + fontSize;
@@ -802,7 +802,7 @@ class _SongPageState extends State<SongPage> {
       return minFontSize;
     }
 
-    final textScaler = MediaQuery.of(context).textScaler;
+    final textScaleFactor = MediaQuery.of(context).textScaleFactor;
     final textDirection = Directionality.of(context);
 
     double widestLineWidth = 0;
@@ -818,7 +818,7 @@ class _SongPageState extends State<SongPage> {
         ),
         maxLines: 1,
         textDirection: textDirection,
-        textScaler: textScaler,
+        textScaleFactor: textScaleFactor,
       )..layout();
 
       if (painter.width > widestLineWidth) {
@@ -852,7 +852,7 @@ class _SongPageState extends State<SongPage> {
           ),
           maxLines: 1,
           textDirection: textDirection,
-          textScaler: textScaler,
+          textScaleFactor: textScaleFactor,
         )..layout(maxWidth: effectiveMaxWidth);
 
         return !painter.didExceedMaxLines && painter.width <= effectiveMaxWidth;
