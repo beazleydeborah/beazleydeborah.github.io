@@ -87,9 +87,9 @@ class _MyAppState extends State<MyApp> {
       theme = ThemeData(
         brightness: Brightness.light,
         primarySwatch: Colors.indigo,
-        primaryColor: Color(0xFF010066),
+        primaryColor: Colors.indigo[900],
         primaryIconTheme: IconThemeData(
-          color: Colors.indigoAccent,
+          color: Colors.white,
         ),
       );
     }

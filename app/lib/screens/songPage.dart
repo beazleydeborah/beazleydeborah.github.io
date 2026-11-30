@@ -36,7 +36,7 @@ class _SongPageState extends State<SongPage> {
   static const double _desktopLyricsTopPadding = 16;
   static const double _desktopLyricsBottomPadding = 16;
   static const double _mobileWidthSafetyPadding = 12;
-  static const Color _desktopChordColor = Color(0xFFC7A6FF);
+  static const Color _desktopChordColor = Colors.indigoAccent;
 
   String? errorHandle;
 
@@ -397,31 +397,41 @@ class _SongPageState extends State<SongPage> {
                   maxWidth: desktopTextWidth,
                 ),
                 child: SizedBox(
+                  width: desktopTextWidth,
                   height: desktopTextHeight,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text.rich(
-                        _buildDesktopPageSpan(page, settings, desktopFontSize),
-                        maxLines: page.lines.length,
-                        style: _baseTextStyle(
-                          settings,
-                          desktopFontSize,
-                        ),
-                        overflow: TextOverflow.visible,
-                        softWrap: false,
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.topLeft,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text.rich(
+                            _buildDesktopPageSpan(
+                              page,
+                              settings,
+                              desktopFontSize,
+                            ),
+                            maxLines: page.lines.length,
+                            style: _baseTextStyle(settings, desktopFontSize),
+                            overflow: TextOverflow.visible,
+                            softWrap: false,
+                          ),
+                          if (page.nextPreviewLine != null) ...[
+                            SizedBox(height: desktopFontSize),
+                            Text(
+                              _formatNextPagePreviewLine(page.nextPreviewLine!),
+                              maxLines: 1,
+                              softWrap: false,
+                              overflow: TextOverflow.visible,
+                              style: _baseTextStyle(settings, desktopFontSize),
+                            ),
+                          ],
+                        ],
                       ),
-                      if (page.nextPreviewLine != null) ...[
-                        SizedBox(height: desktopFontSize),
-                        Text(
-                          _formatNextPagePreviewLine(page.nextPreviewLine!),
-                          maxLines: 1,
-                          softWrap: false,
-                          overflow: TextOverflow.visible,
-                          style: _baseTextStyle(settings, desktopFontSize),
-                        ),
-                      ],
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -560,7 +570,6 @@ class _SongPageState extends State<SongPage> {
       if (settings.chords && line.chordLine.contains('%')) {
         final trimmedChordLine = line.chordLine.replaceAll('%', '').trimRight();
         if (trimmedChordLine.trim().isNotEmpty) {
-          captureFirstPreviewLine(trimmedChordLine);
           currentLines.add(
             _DisplayLineData(text: trimmedChordLine, isChordLine: true),
           );
@@ -583,35 +592,55 @@ class _SongPageState extends State<SongPage> {
     final sourceLyrics = currentSong.lyrics;
     final sourceChords = currentSong.chords;
 
-    void addLine(int index) {
-      final lyricLine = sourceLyrics[index];
+    final sections = <List<int>>[];
+    var currentSection = <int>[];
+
+    // Split the song into verses and choruses.
+    for (var i = 0; i < sourceLyrics.length; i++) {
+      if (sourceLyrics[i].contains('=')) {
+        if (currentSection.isNotEmpty) {
+          sections.add(currentSection);
+          currentSection = <int>[];
+        }
+      } else {
+        currentSection.add(i);
+      }
+    }
+
+    if (currentSection.isNotEmpty) {
+      sections.add(currentSection);
+    }
+
+    final displayOrder =
+        currentSong.order ?? List.generate(sections.length, (i) => i + 1);
+
+    for (final sectionNumber in displayOrder) {
+      if (sectionNumber < 1 || sectionNumber > sections.length) {
+        continue;
+      }
+
+      for (final index in sections[sectionNumber - 1]) {
+        orderedLines.add(
+          _OrderedSongLine(
+            lyricLine: sourceLyrics[index],
+            chordLine: index < sourceChords.length ? sourceChords[index] : '',
+            isPageBreak: false,
+          ),
+        );
+      }
+
+      // Separate each verse or chorus.
       orderedLines.add(
         _OrderedSongLine(
-          lyricLine: lyricLine,
-          chordLine: index < sourceChords.length ? sourceChords[index] : '',
-          isPageBreak: lyricLine.contains('='),
+          lyricLine: '',
+          chordLine: '',
+          isPageBreak: true,
         ),
       );
     }
 
-    if (currentSong.order != null) {
-      for (final verse in currentSong.order!) {
-        int verseIndex = 1;
-
-        for (var index = 0; index < sourceLyrics.length; index++) {
-          if (sourceLyrics[index].contains('=')) {
-            verseIndex = verseIndex + 1;
-          }
-
-          if (verseIndex == verse) {
-            addLine(index);
-          }
-        }
-      }
-    } else {
-      for (var index = 0; index < sourceLyrics.length; index++) {
-        addLine(index);
-      }
+    if (orderedLines.isNotEmpty && orderedLines.last.isPageBreak) {
+      orderedLines.removeLast();
     }
 
     return orderedLines;
@@ -672,7 +701,7 @@ class _SongPageState extends State<SongPage> {
       return minFontSize;
     }
 
-    final textScaleFactor = MediaQuery.of(context).textScaleFactor;
+    final textScaler = MediaQuery.of(context).textScaler;
     final textDirection = Directionality.of(context);
 
     for (double fontSize = maxFontSize;
@@ -691,7 +720,7 @@ class _SongPageState extends State<SongPage> {
             ),
             maxLines: 1,
             textDirection: textDirection,
-            textScaleFactor: textScaleFactor,
+            textScaler: textScaler,
           )..layout(maxWidth: maxWidth);
 
           return !linePainter.didExceedMaxLines &&
@@ -706,7 +735,7 @@ class _SongPageState extends State<SongPage> {
           text: _buildDesktopPageSpan(page, settings, fontSize),
           maxLines: page.lines.length,
           textDirection: textDirection,
-          textScaleFactor: textScaleFactor,
+          textScaler: textScaler,
         )..layout(maxWidth: maxWidth);
 
         final previewHeight = page.nextPreviewLine == null
@@ -739,7 +768,7 @@ class _SongPageState extends State<SongPage> {
     double fontSize,
     double maxWidth,
   ) {
-    final textScaleFactor = MediaQuery.of(context).textScaleFactor;
+    final textScaler = MediaQuery.of(context).textScaler;
     final textDirection = Directionality.of(context);
     final painter = TextPainter(
       text: TextSpan(
@@ -748,7 +777,7 @@ class _SongPageState extends State<SongPage> {
       ),
       maxLines: 1,
       textDirection: textDirection,
-      textScaleFactor: textScaleFactor,
+      textScaler: textScaler,
     )..layout(maxWidth: maxWidth);
 
     return painter.height + fontSize;
@@ -773,7 +802,7 @@ class _SongPageState extends State<SongPage> {
       return minFontSize;
     }
 
-    final textScaleFactor = MediaQuery.of(context).textScaleFactor;
+    final textScaler = MediaQuery.of(context).textScaler;
     final textDirection = Directionality.of(context);
 
     double widestLineWidth = 0;
@@ -789,7 +818,7 @@ class _SongPageState extends State<SongPage> {
         ),
         maxLines: 1,
         textDirection: textDirection,
-        textScaleFactor: textScaleFactor,
+        textScaler: textScaler,
       )..layout();
 
       if (painter.width > widestLineWidth) {
@@ -823,7 +852,7 @@ class _SongPageState extends State<SongPage> {
           ),
           maxLines: 1,
           textDirection: textDirection,
-          textScaleFactor: textScaleFactor,
+          textScaler: textScaler,
         )..layout(maxWidth: effectiveMaxWidth);
 
         return !painter.didExceedMaxLines && painter.width <= effectiveMaxWidth;
