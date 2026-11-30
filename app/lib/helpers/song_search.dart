@@ -71,16 +71,23 @@ class SongSearch extends SearchDelegate<Song?> {
   @override
   ThemeData appBarTheme(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+
     return theme.copyWith(
-        inputDecorationTheme: InputDecorationTheme(
-            hintStyle:
-                TextStyle(color: theme.primaryTextTheme.bodySmall!.color)),
-        primaryColor: theme.primaryColor,
-        primaryIconTheme: theme.primaryIconTheme,
-        primaryTextTheme: theme.primaryTextTheme,
-        textTheme: theme.textTheme.copyWith(
-            bodySmall: theme.textTheme.bodySmall!
-                .copyWith(color: theme.primaryTextTheme.bodySmall!.color)));
+      inputDecorationTheme: InputDecorationTheme(
+        hintStyle: const TextStyle(color: Colors.white),
+      ),
+      primaryColor: theme.primaryColor,
+      primaryIconTheme: const IconThemeData(color: Colors.white),
+      primaryTextTheme: theme.primaryTextTheme,
+      textTheme: theme.textTheme.copyWith(
+        titleLarge: const TextStyle(
+          color: Colors.white,
+        ),
+        bodySmall: const TextStyle(
+          color: Colors.white,
+        ),
+      ),
+    );
   }
 
   @override
