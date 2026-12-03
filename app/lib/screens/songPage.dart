@@ -252,21 +252,27 @@ class _SongPageState extends State<SongPage> {
     currentQuery = query;
   }
 
-  loadIndex() async {
-    // List<String> indexfileData;
+  Future<void> loadIndex() async {
     List<Song> songs = [];
-    final manifestJson = await rootBundle.loadString('AssetManifest.json');
-    final manifestMap = json.decode(manifestJson) as Map<String, dynamic>;
-    final assets = manifestMap.keys.toList();
-    assets.removeWhere((assetName) =>
-        !(assetName.contains('.txt') || assetName.contains('.TXT')));
-    assets.forEach((assetName) {
-      loadIndexSong(assetName).then((fileData) {
+    final assetManifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+    final assets = assetManifest
+        .listAssets()
+        .where((assetName) => assetName.toLowerCase().endsWith('.txt'))
+        .toList();
+
+    for (final assetName in assets) {
+      final fileData = await loadIndexSong(assetName);
+      if (fileData.isNotEmpty) {
         Song indexedSong = indextoSong(fileData, assetName);
         songs.add(indexedSong);
+      }
+    }
+
+    if (mounted) {
+      setState(() {
         currentIndex = songs;
       });
-    });
+    }
   }
 
   Future<Song> loadSong(Song currentSong) async {
