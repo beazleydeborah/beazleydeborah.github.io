@@ -1,7 +1,6 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
-Future<String> loadIndexSong(String location, BuildContext context) async {
+Future<String> loadIndexSong(String location) async {
   try {
     return await rootBundle.loadString(location, cache: false);
   } on Exception catch (_) {

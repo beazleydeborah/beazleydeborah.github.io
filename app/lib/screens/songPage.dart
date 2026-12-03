@@ -261,7 +261,7 @@ class _SongPageState extends State<SongPage> {
     assets.removeWhere((assetName) =>
         !(assetName.contains('.txt') || assetName.contains('.TXT')));
     assets.forEach((assetName) {
-      loadIndexSong(assetName, context).then((fileData) {
+      loadIndexSong(assetName).then((fileData) {
         Song indexedSong = indextoSong(fileData, assetName);
         songs.add(indexedSong);
         currentIndex = songs;
