@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 
 final incrementKeySet = LogicalKeySet(LogicalKeyboardKey.arrowRight);
 final decrementKeySet = LogicalKeySet(LogicalKeyboardKey.arrowLeft);
-final searchKeySet = LogicalKeySet(LogicalKeyboardKey.tab);
 
 class IncrementIntent extends Intent {}
 
@@ -26,19 +25,25 @@ class KeyboardShortcuts extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FocusableActionDetector(
-      autofocus: true,
+    return Shortcuts(
       shortcuts: {
         incrementKeySet: IncrementIntent(),
         decrementKeySet: DecrementIntent(),
-        searchKeySet: SearchIntent(),
       },
-      actions: {
-        IncrementIntent: CallbackAction(onInvoke: (e) => onRightArrow.call()),
-        DecrementIntent: CallbackAction(onInvoke: (e) => onLeftArrow.call()),
-        SearchIntent: CallbackAction(onInvoke: (e) => onTab.call()),
-      },
-      child: child,
+      child: Actions(
+        actions: {
+          IncrementIntent: CallbackAction<IncrementIntent>(
+            onInvoke: (e) => onRightArrow(),
+          ),
+          DecrementIntent: CallbackAction<DecrementIntent>(
+            onInvoke: (e) => onLeftArrow(),
+          ),
+          SearchIntent: CallbackAction<SearchIntent>(
+            onInvoke: (e) => onTab(),
+          ),
+        },
+        child: child,
+      ),
     );
   }
 }

@@ -25,7 +25,8 @@ class SongSearch extends SearchDelegate<Song?> {
     indexData.forEach((song) {
       String formattedSongtitle = song.title.toLowerCase();
       String formattedSonglyrics = song.lyrics.join().toLowerCase();
-      if (formattedSonglyrics.contains(formattedQuery) ||
+      if (formattedQuery.isEmpty ||
+          formattedSonglyrics.contains(formattedQuery) ||
           formattedSongtitle.contains(formattedQuery) ||
           song.songNumber.contains(query)) {
         results.add(song);
