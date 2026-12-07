@@ -26,4 +26,6 @@ class Song {
     this.fullText = const [],
     this.audio,
   });
+
+  static Future<List<Song>> fromJson(Map<String, dynamic> map) {}
 }
